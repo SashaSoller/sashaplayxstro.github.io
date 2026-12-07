@@ -4,12 +4,14 @@
 <meta charset="UTF-8">
 <title>SashaPlayXstro — Мои программы</title>
 <style>
-  /* Красивый переливающийся космический фон */
+  /* Красивый фон с вашей картинкой */
   body { 
     font-family: system-ui, sans-serif; 
-    background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #1a1a2e);
-    background-size: 400% 400%;
-    animation: gradientBG 15s ease infinite;
+    background-image: url('mountain.jpg'); 
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-color: #1a1a2e; /* Запасной цвет, если картинка не загрузится */
     color: #fff; 
     margin: 0; 
     padding: 0; 
@@ -21,19 +23,26 @@
     text-align: center; 
   }
 
-  @keyframes gradientBG {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+  /* Полупрозрачная карточка, чтобы текст читался на фоне гор */
+  .container { 
+    background: rgba(20, 20, 30, 0.85); /* Темный полупрозрачный фон */
+    backdrop-filter: blur(10px); 
+    padding: 40px; 
+    border-radius: 20px; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+    max-width: 600px; 
+    width: 90%; 
+    margin: 20px 0; 
+    border: 1px solid rgba(255,255,255,0.1); 
   }
-
-  .container { background: rgba(45, 46, 49, 0.85); backdrop-filter: blur(10px); padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); max-width: 600px; width: 90%; margin: 20px 0; border: 1px solid rgba(255,255,255,0.1); }
+  
   .logo { font-size: 50px; margin-bottom: 10px; }
   h1 { color: #8ab4f8; margin-bottom: 10px; font-size: 32px; }
-  p { color: #9aa0a6; line-height: 1.6; font-size: 16px; margin-bottom: 30px; }
+  p { color: #d0d0d0; line-height: 1.6; font-size: 16px; margin-bottom: 30px; }
   .btn { display: inline-block; background: #8ab4f8; color: #202124; text-decoration: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; font-size: 18px; transition: 0.2s; margin-bottom: 20px; }
   .btn:hover { background: #aecbfa; transform: scale(1.05); }
-  .features { text-align: left; background: #202124; padding: 20px; border-radius: 10px; margin-bottom: 20px; font-size: 15px; }
+  
+  .features { text-align: left; background: rgba(0,0,0,0.4); padding: 20px; border-radius: 10px; margin-bottom: 20px; font-size: 15px; }
   .features li { margin-bottom: 8px; color: #e8eaed; }
   .warning { font-size: 13px; color: #f28b82; background: rgba(242, 139, 130, 0.1); padding: 15px; border-radius: 10px; line-height: 1.5; }
 </style>
@@ -67,7 +76,7 @@
     
     <div class="features" style="margin-top: 10px;">
       <b style="font-size: 18px;">🍰 Конструктор еды (3D)</b><br>
-      <span style="color: #9aa0a6; font-size: 14px;">Собери свой собственный торт, бургер, пиццу или кекс в 3D!</span>
+      <span style="color: #d0d0d0; font-size: 14px;">Собери свой собственный торт, бургер, пиццу или кекс в 3D!</span>
       <br><br>
       <a href="tort.html" class="btn" style="background: #f28b82; color: #202124; padding: 10px 25px; font-size: 16px;" target="_blank">Играть онлайн</a>
     </div>
