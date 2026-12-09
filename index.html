@@ -2,85 +2,281 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>SashaPlayXstro — Мои программы</title>
+<title>Orbit Browser — Мой браузер</title>
 <style>
-  /* Красивый фон с вашей картинкой */
-  body { 
-    font-family: system-ui, sans-serif; 
-    background-image: url('mountain.jpg'); 
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    background-color: #1a1a2e; /* Запасной цвет, если картинка не загрузится */
-    color: #fff; 
-    margin: 0; 
-    padding: 0; 
-    display: flex; 
-    flex-direction: column; 
-    align-items: center; 
-    justify-content: center; 
-    min-height: 100vh; 
-    text-align: center; 
-  }
+  :root { --bg: #202124; --panel: #2d2e31; --text: #e8eaed; --border: #555; --btn: #3c4043; --btn-hover: #4d5156; --tab: #3c4043; --tab-active: #202124; }
+  body.light { --bg: #f1f3f4; --panel: #fff; --text: #202124; --border: #ccc; --btn: #e8eaed; --btn-hover: #d3d3d3; --tab: #dcdcdc; --tab-active: #fff; }
 
-  /* Полупрозрачная карточка, чтобы текст читался на фоне гор */
-  .container { 
-    background: rgba(20, 20, 30, 0.85); /* Темный полупрозрачный фон */
-    backdrop-filter: blur(10px); 
-    padding: 40px; 
-    border-radius: 20px; 
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
-    max-width: 600px; 
-    width: 90%; 
-    margin: 20px 0; 
-    border: 1px solid rgba(255,255,255,0.1); 
-  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, Arial, sans-serif; display: flex; flex-direction: column; height: 100vh; background: var(--bg); color: var(--text); }
+
+  .tabs-bar { display: flex; background: var(--panel); padding-top: 5px; padding-left: 5px; overflow-x: auto; gap: 2px; }
+  .tab { display: flex; align-items: center; padding: 6px 12px; background: var(--tab); border-radius: 8px 8px 0 0; font-size: 13px; cursor: pointer; max-width: 200px; min-width: 120px; justify-content: space-between; border: 1px solid transparent; border-bottom: none; }
+  .tab.active { background: var(--tab-active); border-color: var(--border); }
+  .tab-close { margin-left: 10px; font-weight: bold; cursor: pointer; }
+  .tab-close:hover { color: #f28b82; }
+  .new-tab-btn { padding: 6px 12px; cursor: pointer; font-size: 16px; font-weight: bold; background: transparent; border: none; color: var(--text); }
+  .new-tab-btn:hover { background: var(--btn-hover); border-radius: 8px 8px 0 0; }
+
+  .toolbar { display: flex; gap: 8px; padding: 10px; background: var(--panel); align-items: center; border-bottom: 1px solid var(--border); }
+  .toolbar button { background: var(--btn); color: var(--text); border: none; border-radius: 20px; width: 36px; height: 36px; cursor: pointer; font-size: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .toolbar button:hover { background: var(--btn-hover); }
+
+  #addressBar { flex: 1; height: 36px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; outline: none; min-width: 0; }
+  #addressBar:focus { border-color: #8ab4f8; }
+
+  #viewport { flex: 1; position: relative; background: #000; overflow: hidden; }
+  webview { width: 100%; height: 100%; background: #fff; display: none; }
+  webview.active { display: flex; }
+
+  /* Экран новой вкладки */
+  #newTabScreen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1; }
+  body.light #newTabScreen { background: linear-gradient(135deg, #ffe6e6 0%, #fff3b0 50%, #ffffff 100%); }
+  body:not(.light) #newTabScreen { background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%); }
+
+  .clock { font-size: 80px; font-weight: 800; line-height: 1; margin-bottom: 10px; }
+  body.light .clock { color: #b84660; }
+  body:not(.light) .clock { color: #fff; }
   
-  .logo { font-size: 50px; margin-bottom: 10px; }
-  h1 { color: #8ab4f8; margin-bottom: 10px; font-size: 32px; }
-  p { color: #d0d0d0; line-height: 1.6; font-size: 16px; margin-bottom: 30px; }
-  .btn { display: inline-block; background: #8ab4f8; color: #202124; text-decoration: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; font-size: 18px; transition: 0.2s; margin-bottom: 20px; }
-  .btn:hover { background: #aecbfa; transform: scale(1.05); }
-  
-  .features { text-align: left; background: rgba(0,0,0,0.4); padding: 20px; border-radius: 10px; margin-bottom: 20px; font-size: 15px; }
-  .features li { margin-bottom: 8px; color: #e8eaed; }
-  .warning { font-size: 13px; color: #f28b82; background: rgba(242, 139, 130, 0.1); padding: 15px; border-radius: 10px; line-height: 1.5; }
+  .currency { display: flex; gap: 15px; font-size: 18px; font-weight: 500; margin-bottom: 40px; }
+  .currency span { background: rgba(0,0,0,0.2); padding: 5px 15px; border-radius: 20px; }
+
+  .widgets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; max-width: 700px; }
+  .widget { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; padding: 20px 10px; text-align: center; cursor: pointer; transition: background 0.2s; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: inherit; text-decoration: none; }
+  .widget:hover { background: rgba(0,0,0,0.5); }
+  body.light .widget { background: rgba(255,255,255,0.7); border: 1px solid rgba(0,0,0,0.1); }
+  .widget-icon { font-size: 28px; }
+
+  .search-container { padding: 10px; background: var(--panel); display: flex; justify-content: center; position: relative; gap: 10px; border-top: 1px solid var(--border); z-index: 10; }
+  #searchBar { width: 50%; height: 40px; padding: 0 20px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; outline: none; }
+  select { border-radius: 20px; padding: 0 10px; background: var(--btn); color: var(--text); border: 1px solid var(--border); outline: none; cursor: pointer; }
+  #searchBtn { background: #8ab4f8; color: #202124; border: none; border-radius: 20px; padding: 0 20px; height: 40px; font-size: 14px; font-weight: bold; cursor: pointer; }
 </style>
 </head>
 <body>
-  <div class="container">
-    <div class="logo">🌌</div>
-    <h1>Orbit Browser</h1>
-    <p>Мой первый собственный браузер с космическим дизайном, часами и виджетами.</p>
-    
-    <div class="features">
-      <b>Что внутри:</b>
-      <ul>
-        <li>⏰ Крупные часы и курсы валют</li>
-        <li>🗂 Удобные вкладки</li>
-        <li>🌙 Тёмная и светлая темы</li>
-        <li>🎯 Быстрый доступ к любимым сайтам</li>
-      </ul>
-    </div>
 
-    <!-- Прямая ссылка на ваш архив с браузером -->
-    <a href="https://github.com/SashaSoller/sashaplayxstro.github.io/raw/main/mysetup.exe" class="btn" target="_blank">Скачать для Windows (64-bit)</a>
-    
-    <div class="warning">
-      ⚠️ При запуске Windows может спросить разрешение на доступ к сети — нажмите «Разрешить». <br>
-      📦 Программа работает без установки. Просто распакуйте архив и запустите Orbit.exe.
-    </div>
-
-    <!-- Раздел с играми -->
-    <h2 style="color: #8ab4f8; margin-top: 40px; margin-bottom: 15px;">Мои игры</h2>
-    
-    <div class="features" style="margin-top: 10px;">
-      <b style="font-size: 18px;">🍰 Конструктор еды (3D)</b><br>
-      <span style="color: #d0d0d0; font-size: 14px;">Собери свой собственный торт, бургер, пиццу или кекс в 3D!</span>
-      <br><br>
-      <a href="tort.html" class="btn" style="background: #f28b82; color: #202124; padding: 10px 25px; font-size: 16px;" target="_blank">Играть онлайн</a>
-    </div>
-
+  <div class="tabs-bar" id="tabsBar">
+    <button class="new-tab-btn" id="newTabBtn" title="Новая вкладка">+</button>
   </div>
+
+  <div class="toolbar">
+    <button id="back">←</button>
+    <button id="fwd">→</button>
+    <button id="reload">⟳</button>
+    <button id="home">🏠</button>
+    <input id="addressBar" placeholder="Введите адрес или поисковый запрос" autocomplete="off">
+    <button id="themeToggle">🌙</button>
+  </div>
+
+  <div id="viewport">
+    <div id="newTabScreen">
+      <div class="clock" id="clock">00:00</div>
+      <div class="currency">
+        <span>💵 $ <b id="usd">...</b> ₽</span>
+        <span>💶 € <b id="eur">...</b> ₽</span>
+      </div>
+      <div class="widgets" id="widgets"></div>
+    </div>
+  </div>
+
+  <div class="search-container">
+    <input id="searchBar" placeholder="Поиск в интернете" autocomplete="off">
+    <select id="searchEngine">
+      <option value="yandex">Яндекс</option>
+      <option value="google">Google</option>
+      <option value="duckduckgo">DuckDuckGo</option>
+    </select>
+    <button id="searchBtn">Найти</button>
+  </div>
+
+<script>
+  let tabCount = 0;
+  let mySites = JSON.parse(localStorage.getItem('startWidgets')) || [
+    { name: 'YouTube', url: 'https://youtube.com', icon: '▶️' },
+    { name: 'ВКонтакте', url: 'https://vk.com', icon: '💙' },
+    { name: 'Википедия', url: 'https://ru.wikipedia.org', icon: '📚' },
+    { name: 'Погода', url: 'https://yandex.ru/pogoda', icon: '☀️' }
+  ];
+
+  const tabsBar = document.getElementById('tabsBar');
+  const viewport = document.getElementById('viewport');
+  const newTabScreen = document.getElementById('newTabScreen');
+  const bar = document.getElementById('addressBar');
+  const searchBar = document.getElementById('searchBar');
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  }
+  setInterval(updateClock, 60000);
+  updateClock();
+
+  fetch('https://www.cbr-xml-daily.ru/daily_json.js')
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('usd').textContent = data.Valute.USD.Value.toFixed(2);
+      document.getElementById('eur').textContent = data.Valute.EUR.Value.toFixed(2);
+    }).catch(() => {});
+
+  function renderWidgets() {
+    const container = document.getElementById('widgets');
+    container.innerHTML = '';
+    mySites.forEach((site) => {
+      const div = document.createElement('div');
+      div.className = 'widget';
+      div.innerHTML = `<div class="widget-icon">${site.icon}</div><div>${site.name}</div>`;
+      div.onclick = () => openSite(site.url);
+      container.appendChild(div);
+    });
+  }
+  renderWidgets();
+
+  // ФУНКЦИЯ ОТКРЫТИЯ САЙТА (Исправлена)
+  function openSite(url) {
+    // Если это не ссылка, а поисковый запрос
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        // Проверяем, есть ли точка (похоже на домен) или это поиск
+        if (url.includes('.')) {
+            url = 'https://' + url;
+        } else {
+            // Если это поиск, формируем ссылку на Яндекс
+            url = 'https://yandex.ru/search/?text=' + encodeURIComponent(url);
+        }
+    }
+
+    tabCount++;
+    const id = 'tab-' + tabCount;
+    const tabEl = document.createElement('div');
+    tabEl.className = 'tab active';
+    tabEl.innerHTML = `<span>Загрузка...</span><span class="tab-close">×</span>`;
+    
+    // Убираем активность со старых вкладок
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('webview').forEach(w => { w.classList.remove('active'); w.style.display = 'none'; });
+
+    const wv = document.createElement('webview');
+    wv.id = id;
+    wv.style.display = 'flex';
+    wv.classList.add('active');
+    wv.src = url;
+    viewport.appendChild(wv);
+    
+    // Прячем часы
+    newTabScreen.style.display = 'none';
+    bar.value = url;
+
+    tabEl.onclick = () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('webview').forEach(w => { w.classList.remove('active'); w.style.display = 'none'; });
+      tabEl.classList.add('active'); wv.classList.add('active');
+      wv.style.display = 'flex'; newTabScreen.style.display = 'none'; 
+      bar.value = wv.getURL() || '';
+    };
+
+    tabEl.querySelector('.tab-close').onclick = (e) => {
+      e.stopPropagation();
+      if (document.querySelectorAll('.tab').length === 1) return; 
+      tabEl.remove(); wv.remove();
+      if (wv.classList.contains('active')) { document.querySelector('.tab').click(); }
+    };
+
+    wv.addEventListener('did-navigate', e => {
+      const domain = e.url.replace(/^https?:\/\//, '').split('/')[0];
+      tabEl.querySelector('span').textContent = domain || 'Сайт';
+      if (wv.classList.contains('active')) bar.value = e.url;
+    });
+
+    tabsBar.insertBefore(tabEl, document.getElementById('newTabBtn'));
+  }
+
+  function createNewTab() {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('webview').forEach(w => { w.classList.remove('active'); w.style.display = 'none'; });
+    
+    tabCount++;
+    const tabEl = document.createElement('div');
+    tabEl.className = 'tab active';
+    tabEl.innerHTML = `<span>Новая вкладка</span><span class="tab-close">×</span>`;
+    
+    tabEl.onclick = () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('webview').forEach(w => { w.classList.remove('active'); w.style.display = 'none'; });
+      tabEl.classList.add('active');
+      newTabScreen.style.display = 'flex'; bar.value = '';
+    };
+
+    tabEl.querySelector('.tab-close').onclick = (e) => {
+      e.stopPropagation();
+      if (document.querySelectorAll('.tab').length === 1) return; 
+      tabEl.remove();
+      if (tabEl.classList.contains('active')) { document.querySelector('.tab').click(); }
+    };
+
+    tabsBar.insertBefore(tabEl, document.getElementById('newTabBtn'));
+    newTabScreen.style.display = 'flex'; bar.value = '';
+  }
+
+  document.getElementById('newTabBtn').onclick = createNewTab;
+  
+  function getActiveView() { return document.querySelector('webview.active'); }
+  
+  // Ввод в адресную строку
+  bar.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      let val = bar.value.trim();
+      if (!val) return;
+      
+      // Проверка: это ссылка или поисковый запрос?
+      if (val.includes('.') && !val.includes(' ')) {
+          if (!val.startsWith('http')) val = 'https://' + val;
+          openSite(val);
+      } else {
+          // Если это запрос, ищем через выбранный поисковик (Яндекс по умолчанию)
+          const engine = document.getElementById('searchEngine').value;
+          let searchUrl = '';
+          if (engine === 'google') searchUrl = 'https://www.google.com/search?q=' + encodeURIComponent(val);
+          else if (engine === 'yandex') searchUrl = 'https://yandex.ru/search/?text=' + encodeURIComponent(val);
+          else searchUrl = 'https://duckduckgo.com/?q=' + encodeURIComponent(val);
+          
+          openSite(searchUrl);
+      }
+    }
+  });
+
+  // Ввод в поисковую строку
+  function executeSearch() {
+    const val = searchBar.value.trim();
+    if (!val) return;
+    
+    const engine = document.getElementById('searchEngine').value;
+    let searchUrl = '';
+    if (engine === 'google') searchUrl = 'https://www.google.com/search?q=' + encodeURIComponent(val);
+    else if (engine === 'yandex') searchUrl = 'https://yandex.ru/search/?text=' + encodeURIComponent(val);
+    else searchUrl = 'https://duckduckgo.com/?q=' + encodeURIComponent(val);
+
+    openSite(searchUrl);
+    searchBar.value = ''; 
+  }
+  document.getElementById('searchBtn').onclick = executeSearch;
+  searchBar.addEventListener('keydown', e => { if (e.key === 'Enter') executeSearch(); });
+
+  document.getElementById('back').onclick = () => { const v = getActiveView(); if (v && v.canGoBack()) v.goBack(); };
+  document.getElementById('fwd').onclick = () => { const v = getActiveView(); if (v && v.canGoForward()) v.goForward(); };
+  document.getElementById('reload').onclick = () => { const v = getActiveView(); if (v) v.reload(); };
+  
+  document.getElementById('home').onclick = () => { 
+    document.querySelectorAll('webview').forEach(w => { w.classList.remove('active'); w.style.display = 'none'; });
+    newTabScreen.style.display = 'flex'; bar.value = ''; 
+    const activeTab = document.querySelector('.tab.active span');
+    if (activeTab) activeTab.textContent = 'Новая вкладка';
+  };
+
+  document.getElementById('themeToggle').onclick = () => {
+    document.body.classList.toggle('light');
+    document.getElementById('themeToggle').textContent = document.body.classList.contains('light') ? '☀️' : '🌙';
+  };
+
+  createNewTab();
+</script>
 </body>
 </html>
